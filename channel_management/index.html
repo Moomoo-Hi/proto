@@ -437,6 +437,10 @@
   .ctrl.locked .sel .arw{opacity:.4}
   /* ===== 渠道概况页 ===== */
   #pageOverview .ov-kpis{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 0}
+  /* 筛选区吸顶：随 .content 滚动时固定在顶部 */
+  #ovFilters{position:relative;position:sticky;top:0;z-index:1100;background:#fff;margin:0 -16px;padding:16px 16px 12px}
+  #ovFilters::before{content:"";position:absolute;left:0;top:-16px;width:100%;height:16px;background:#fff}
+  #pageOverview .ov-tbl-foot{display:flex;justify-content:center;padding:10px 0 2px}
   #pageOverview .ov-kpi{flex:1 1 150px;min-width:140px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
   #pageOverview .ov-kpi .k{font-size:12px;color:var(--text-3);display:block;margin-bottom:6px}
   #pageOverview .ov-kpi .v{font-size:22px;font-weight:600;color:var(--text);line-height:1.1}
@@ -488,12 +492,12 @@
   #pageOverview .ov-rank .trk{height:6px;border-radius:3px;background:#eef1f5;overflow:hidden}
   #pageOverview .ov-rank .trk i{display:block;height:100%;background:#409eff;border-radius:3px}
   #pageOverview .ov-rank .amt{text-align:right;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
-  /* 数据范围：未选渠道/平台时置灰锁定 */
+  /* 数据范围：未选渠道/推广码时置灰锁定 */
   #pageOverview .ctrl.locked>.sel{background:#f5f7fa;color:#a8abb2;cursor:not-allowed;border-color:#e4e7ed}
   #pageOverview .ctrl.locked>.sel .val{color:#a8abb2}
   #pageOverview .ctrl.locked>.sel .arw{color:#c8ccd4}
   #pageOverview .ctrl.locked .dd{display:none!important}
-  #pageOverview table.grid{min-width:0}
+  #pageOverview table.grid{min-width:0;table-layout:fixed}
   #pageOverview table.grid th,#pageOverview table.grid td{vertical-align:middle}
   /* 净额曲线图 */
   #pageOverview .ov-trend{height:280px;padding:4px 0 0}
@@ -610,6 +614,31 @@
   .au-pwd{display:flex;align-items:center;gap:8px}
   .au-pwd-btn{color:var(--primary);cursor:pointer;font-size:12px;user-select:none}
   .au-pwd-btn:hover{text-decoration:underline}
+
+  /* ===== 渠道概况·快捷规则入口 ===== */
+  .qr-fab{position:fixed;right:22px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:1500;align-items:flex-end}
+  .qr-fab-btn{display:flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border:1px solid var(--border-2);border-radius:20px;background:#fff;color:var(--text-2);font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);transition:all .15s;font-family:inherit}
+  .qr-fab-btn:hover{color:var(--primary);border-color:var(--primary);box-shadow:0 6px 18px rgba(64,158,255,.22);transform:translateY(-1px)}
+  .qr-fab-btn .qr-ic{width:16px;height:16px;flex:none;display:block}
+  .qr-mask{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5100;display:none;align-items:flex-start;justify-content:center}
+  .qr-mask.show{display:flex}
+  .qr-modal{background:#fff;border-radius:8px;margin-top:56px;width:640px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .qr-head{display:flex;align-items:center;padding:16px 22px;border-bottom:1px solid var(--border)}
+  .qr-head .qr-title{font-size:16px;font-weight:600;color:var(--text)}
+  .qr-head .qr-sub{font-size:12px;color:var(--text-3);margin-left:10px;font-weight:400}
+  .qr-x{margin-left:auto;cursor:pointer;color:#909399;font-size:22px;line-height:1;border:none;background:none;font-weight:400;font-family:inherit}
+  .qr-x:hover{color:var(--text)}
+  .qr-body{padding:20px 24px;overflow:auto;font-size:13px;color:var(--text-2);line-height:1.9}
+  .qr-body .qr-sec{margin-bottom:20px}
+  .qr-body .qr-sec:last-child{margin-bottom:0}
+  .qr-body .qr-h{font-size:14px;font-weight:600;color:var(--text);margin-bottom:9px}
+  .qr-body .qr-li{position:relative;padding-left:15px;margin:7px 0;color:var(--text-2)}
+  .qr-body .qr-li:before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:#c0c4cc}
+  .qr-body .qr-sub2{padding-left:28px;margin:5px 0;color:var(--text-2)}
+  .qr-body .qr-disc{color:var(--red)}
+  .qr-body .qr-disc:before{background:var(--red)}
+  .qr-tag{display:inline-block;font-size:11px;color:#fff;background:var(--red);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:middle;font-weight:500;line-height:1.5}
+  .qr-tip{margin-top:16px;padding:9px 12px;background:#f6f8fc;border-radius:5px;font-size:12px;color:var(--text-3);line-height:1.6}
 </style>
 </head>
 <body>
@@ -760,7 +789,7 @@
       <!-- ============ 页面：渠道概况 ============ -->
       <div class="page" id="pageOverview">
         <div class="panel">
-          <div class="filters">
+          <div class="filters" id="ovFilters">
             <div class="f-item">
               <label>时间范围：</label>
               <div class="ctrl" id="ovCtrlTime" data-noclear>
@@ -831,6 +860,9 @@
             <div class="ov-ph">渠道明细</div>
             <div class="tbl-wrap">
               <table class="grid">
+                <colgroup>
+                  <col style="width:15%"><col style="width:7%"><col style="width:17%"><col style="width:11%"><col style="width:11%"><col style="width:14%"><col style="width:13%"><col style="width:12%">
+                </colgroup>
                 <thead>
                   <tr>
                     <th class="l">渠道名称</th><th>层级</th><th class="l">上级渠道</th>
@@ -840,23 +872,27 @@
                 <tbody id="ovTbody"></tbody>
               </table>
             </div>
+            <div class="ov-tbl-foot" id="ovTblFoot" style="display:none"><button class="btn" id="ovTblMore" type="button">展开</button></div>
           </div>
 
           <div class="ov-sec">
             <div class="ov-ph">推广链接访问与转化<span class="hint">随筛选联动</span></div>
             <div class="ov-kpis">
               <div class="ov-kpi"><span class="k">推广链接访问次数</span><span class="v"><b id="ovStatVisit">0</b><span class="u">次</span></span></div>
-              <div class="ov-kpi stu"><span class="k">完成注册数</span><span class="v"><b id="ovStatReg">0</b><span class="u">人</span></span></div>
+              <div class="ov-kpi stu"><span class="k">注册/待绑定学员数</span><span class="v"><b id="ovStatRegPending">0</b><span class="u">人</span></span></div>
+              <div class="ov-kpi stu"><span class="k">绑定学员数</span><span class="v"><b id="ovStatReg">0</b><span class="u">人</span></span></div>
               <div class="ov-kpi ord"><span class="k">订单数</span><span class="v"><b id="ovStatOrder2">0</b><span class="u">单</span></span></div>
             </div>
-            <div class="ov-funnel-note">完成注册数、订单数与上方 KPI 同源，随「时间范围 / 渠道 / 平台」筛选联动；<b>推广链接访问次数为示例数据</b>（原型无真实访问埋点），仅用于展示「访问 → 注册 → 下单」的转化关系。</div>
           </div>
 
           <div class="ov-note">
-            <div>口径：走势与业绩排行均按<b>净额（支付金额 − 退款金额）</b>统计，版块标题上的「含退款」仅为展示文案；明细列表逐行同时给出支付金额、退款金额与净额。绑定学员 / 完成订单 / 支付金额 取自渠道列表既有字段，<b>退款、二级渠道金额、以及按月的金额分布</b> 为演示补齐数据，仅用于展示统计口径，非真实数值。</div>
-            <div>「时间范围」可选 本月 / 近半年 / 近一年 / 全部时间（默认近一年）：本月按当月每日、其余按月份为横轴绘制净额曲线，鼠标悬停节点可查看对应时间点的净额，并联动上方金额统计与排行；「数据范围」在尚未选择渠道或平台时置灰锁定为「仅看本级数据」，选定渠道或平台后方可切换——仅看本级数据 = 列表只展示各渠道自身，包含二级数据 = 一级渠道行下方平铺其所有二级渠道（例：选定「李丽个人」+ 包含二级，明细即含李丽个人及其旗下全部二级）；明细表退款金额仅展示金额、不再显示笔数，且已去掉操作列。「平台」筛选取自各列表「平台」字段出现的平台，选中后平台业绩排行收敛为该平台；渠道侧统计因缺少渠道×平台明细，暂不按平台过滤。</div>
+            <div>净额 = 支付金额 - 退款金额</div>
+            <div>注册/待绑定学员数 = 注册后直接绑定 + 老学员访问后预绑定的人数</div>
+            <div>绑定学员数 = 注册后直接绑定的人数 + 预绑定后完成线上支付的人数</div>
           </div>
         </div>
+
+
       </div>
 
       <!-- ============ 页面：推广配置 ============ -->
@@ -1148,7 +1184,7 @@
             </div>
             <div class="f-item">
               <label>数据范围：</label>
-              <div class="ctrl" id="suCtrlScope">
+              <div class="ctrl locked" id="suCtrlScope">
                 <div class="sel"><span class="val" id="suScopeVal">仅看本级数据</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
                 <div class="dd" id="suScopeDD"></div>
               </div>
@@ -1942,7 +1978,7 @@
         <div class="info-box" id="subChInfo"></div>
         <div class="sub-stat" id="subChStat" style="margin-top:14px"></div>
         <table class="mini-tbl">
-          <thead><tr><th class="l">二级渠道</th><th>推广码</th><th>学员数</th><th>订单数</th><th class="l">当前推广周期</th><th>推广状态</th></tr></thead>
+          <thead><tr><th class="l">二级渠道</th><th>推广码</th><th>当前绑定学员</th><th>完成总订单</th><th class="l">当前推广周期</th><th>推广状态</th></tr></thead>
           <tbody id="subChBody"></tbody>
         </table>
       </div>
@@ -2371,6 +2407,80 @@
     </div>
   </div>
 
+        <!-- ===== 快捷规则入口（所有后管端页面共用） ===== -->
+        <div class="qr-fab" id="qrFab">
+          <button type="button" class="qr-fab-btn" data-qr-open="qrGlobal">
+            <svg class="qr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5A1.5 1.5 0 0 0 20 18.5z"/></svg>
+            全局通用规则
+          </button>
+          <button type="button" class="qr-fab-btn" data-qr-open="qrPage">
+            <svg class="qr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
+            当前页面规则
+          </button>
+        </div>
+
+        <!-- 全局通用规则弹窗 -->
+        <div class="qr-mask" id="qrGlobal">
+          <div class="qr-modal">
+            <div class="qr-head"><span class="qr-title">全局通用规则</span><span class="qr-sub">（后管、跨页面）</span><button type="button" class="qr-x" data-qr-close>×</button></div>
+            <div class="qr-body">
+              <div class="qr-sec">
+                <div class="qr-h">1、数据范围：仅看本级 / 包含二级</div>
+                <div class="qr-li">各列表页顶部的「数据范围」筛选，在未选择渠道或推广码之前置灰锁定为「仅看本级数据」；选定渠道或推广码后方可切换</div>
+                <div class="qr-li">仅看本级 = 列表只展示各渠道自身数据</div>
+                <div class="qr-li">包含二级 = 一级渠道+旗下全部二级渠道数据</div>
+                <div class="qr-li">相关页面：渠道概况、推广码列表、渠道学员、渠道订单、渠道财务、学习记录</div>
+              </div>
+              <div class="qr-sec">
+                <div class="qr-h">2、平台筛选：提供站点分组功能，禁用平台也需要展示，多选</div>
+              </div>
+              <div class="qr-sec">
+                <div class="qr-h">3、地区筛选：省/市/区县三级级联，单选</div>
+                <div class="qr-li">所有含「地区」筛选项的页面，统一采用省/市/区县三级联动，且为单选</div>
+              </div>
+              <div class="qr-sec">
+                <div class="qr-h">4、日期区间筛选</div>
+                <div class="qr-li">所有含时间/日期筛选项的页面，时间按设置为YYYY-MM-DD，不精确至时分秒</div>
+                <div class="qr-li">仅针对筛选项，推广周期（生效时间/截止时间）为YYYY-MM-DD HH:MM:SS</div>
+              </div>
+              <div class="qr-sec">
+                <div class="qr-h">5、「即将到期」定义</div>
+                <div class="qr-li">推广有效期为生效中，且剩余时间小于720小时（约30天），即标记为"即将到期"</div>
+                <div class="qr-li">筛选"生效中"状态，需包含"即将到期"（即将到期也是生效中的）</div>
+              </div>
+              <div class="qr-sec">
+                <div class="qr-h">6、推广码有效性</div>
+                <div class="qr-li">推广码在此渠道拥有推广权限的所有平台通用，无权限的平台该码无效</div>
+                <div class="qr-li">有推广权限的平台被禁用后，该平台的所有推广码都会记为无效；当禁用平台再次启用后，推广码会自动恢复为有效</div>
+                <div class="qr-li">有推广权限且启用的平台，若对推广码进行停用，则推广码也会变为无效；当重新对推广码进行启用时，推广码即时变为有效</div>
+                <div class="qr-li qr-disc">启用平台，推广码被停用，停用期间，已绑定该推广码的学员状态会变为"已失效"，可由其他渠道进行预绑定，即若某渠道某平台的推广码被停用，会丢失已绑定或预绑定的所有学员，再次恢复时，需要从头开始推广<span class="qr-tag">待讨论</span></div>
+              </div>
+              <div class="qr-sec">
+                <div class="qr-h">7、学员绑定状态：预绑定/已绑定/已失效状态</div>
+                <div class="qr-li">预绑定：已有账号的学员通过推广码链接完成登录后，可预绑定该渠道推广码，需在后台设定时限内（默认7天，可自定义1–365 天）完成线上下单并支付才转「已绑定」</div>
+                <div class="qr-li">已绑定：</div>
+                <div class="qr-sub2">通过推广码链接完成注册的新用户，会直接标记为「已绑定」</div>
+                <div class="qr-sub2">预绑定的老用户规定时间内完成线上支付也会标记为「已绑定」</div>
+                <div class="qr-li">已失效：</div>
+                <div class="qr-sub2">渠道推广周期已到期，标记为「已绑定」的学员会更改状态为「已失效」，而不是直接清空</div>
+                <div class="qr-sub2">「预绑定」学员在规定时间内未完成线上支付，也会被标记为「已失效」</div>
+                <div class="qr-sub2" style="color:var(--red)">「已绑定」和「预绑定」学员，该推广码被停用，会被标记为「已失效」<span class="qr-tag">待讨论</span></div>
+              </div>
+              <div class="qr-sec">
+                <div class="qr-h">8、推广码访问量：PC及H5带有推广码的首页、登录页、注册页的推广链接，需要记录其展示次数（PV，不去重）</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 当前页面规则弹窗（内容由脚本按当前后管页动态填充） -->
+        <div class="qr-mask" id="qrPage">
+          <div class="qr-modal">
+            <div class="qr-head"><span class="qr-title">当前页面规则</span><span class="qr-sub"></span><button type="button" class="qr-x" data-qr-close>×</button></div>
+            <div class="qr-body"></div>
+          </div>
+        </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
@@ -2492,6 +2602,13 @@ const ALL_PLATFORMS = [
   ['会计平台（禁用）','kjpt.chinamde.com.cn','禁用'],['住建平台-航程科技','zjgl.chinamde.cn','启用'],
   ['内蒙古自治区（电子商务）','nmgzj.chinamde.cn','启用'],['北京市-北京印刷学院','bjys.chinamde.cn','禁用'],
   ['医疗（药）卫生平台-航程科技','ywsy.chinamde.cn','启用'],
+  ['内蒙古敖汉旗','nmg.chinamde.cn','启用'],['江苏南京工业大学','jszj.chinamde.cn','启用'],
+  ['江苏省扬州专技','yzzj.chinamde.cn','启用'],['兰州理工大学','gansu.chinamde.cn','启用'],
+  ['博通职业技术学校','tsbt.chinamde.cn','启用'],['庆阳职技','qyzj.chinamde.cn','启用'],
+  ['重庆理工大学','chongqing.chinamde.cn','启用'],['成都理工大学（专技）','zjpx.chinamde.cn','启用'],
+  ['成都理工大学','sczj.chinamde.cn','启用'],['柳州职业技术大学','lzzy.chinamde.cn','启用'],
+  ['北京电子商务','beijing.chinamde.cn','启用'],['长春工业大学','jilin.chinamde.cn','启用'],
+  ['海南省（南工大）','hainan.chinamde.cn','启用'],['桂林理工大学','ggzj.chinamde.cn','启用'],
 ];
 const GROUPS = [
   ['2026甘肃学时推送平台',17],['兰州分公司收款260320',12],['20251029未完成学习发短信',7],
@@ -2978,17 +3095,14 @@ function openAddPlat(row){
   ALL_PLATFORMS.forEach(p=>{ if(!seen.has(p[0])){ apPool.push([p[0],p[1],p[2]]); seen.add(p[0]); } });
   $('#apSelNum').textContent='0'; $('#apCheckAll').checked=false; $('#apSearch').value='';
   $('#apTotalNum').textContent=apPool.length;
-  $('#apEnableNum').textContent=apPool.filter(p=>p[2]==='启用').length;
+  $('#apEnableNum').textContent=apPool.filter(p=>p[2]==='启用' && !apAuthorized.has(p[0])).length;
   $('#apAuthNum').textContent=apAuthorized.size;
   renderAP(); openModal('mAddPlat');
 }
 function renderAP(){
   const kw=$('#apSearch').value.trim();
-  const list=apPool.filter(p=>{ const auth=apAuthorized.has(p[0]); return auth ? (!kw||p[0].includes(kw)) : (p[2]==='启用' && (!kw||p[0].includes(kw))); });
-  $('#apBody').innerHTML=list.map(p=>{
-    const auth=apAuthorized.has(p[0]);
-    return `<tr><td><input type="checkbox" class="cb ap-cb" data-name="${p[0]}"${auth?' checked disabled':''}></td><td class="l">${p[0]}</td><td>${p[1]}</td><td><span class="badge ${p[2]==='启用'?'on':'off'}">${p[2]}</span></td></tr>`;
-  }).join('');
+  const list=apPool.filter(p=> !apAuthorized.has(p[0]) && p[2]==='启用' && (!kw||p[0].includes(kw)));
+  $('#apBody').innerHTML=list.length?list.map(p=>`<tr><td><input type="checkbox" class="cb ap-cb" data-name="${p[0]}"></td><td class="l">${p[0]}</td><td>${p[1]}</td><td><span class="badge on">${p[2]}</span></td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:#c0c4cc;padding:16px">暂无可添加的启用平台</td></tr>';
 }
 $('#apSearchBtn').addEventListener('click',renderAP);
 $('#apReset').addEventListener('click',()=>{ $('#apSearch').value=''; renderAP(); });
@@ -3319,7 +3433,7 @@ function buildChannelDD(){
   const render=(kw='')=>{ $('#suChOpts').innerHTML=names.filter(n=>!kw||n.includes(kw)).map(n=>`<div class="opt" data-v="${n}">${n}</div>`).join('')||'<div class="opt" style="color:#c0c4cc">无匹配</div>'; };
   render();
   dd.addEventListener('input',e=>{ if(e.target.id==='suChSearch') render(e.target.value.trim()); });
-  dd.addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(o&&o.dataset.v){ $('#suChannelVal').textContent=o.dataset.v; $('#suChannelVal').classList.remove('ph'); closeAllDD(); } });
+  dd.addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(o&&o.dataset.v){ $('#suChannelVal').textContent=o.dataset.v; $('#suChannelVal').classList.remove('ph'); unlockSuScope(); closeAllDD(); } });
 }
 function buildPlatformDD(){
   const dd=$('#suPlatformDD');
@@ -3392,10 +3506,20 @@ function buildScopeDD(){
   dd.innerHTML=SCOPE_OPTS.map(o=>`<div class="opt ${o==='仅看本级数据'?'sel-on':''}" data-v="${o}">${o}</div>`).join('');
   dd.addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(o){ $('#suScopeVal').textContent=o.dataset.v; $$('#suScopeDD .opt').forEach(x=>x.classList.toggle('sel-on',x===o)); closeAllDD(); } });
 }
+function unlockSuScope(){
+  const c=$('#suCtrlScope'); if(!c) return;
+  const hasCh=!$('#suChannelVal').classList.contains('ph');
+  const codeEl=$('#suFCode'); const hasCode=codeEl && codeEl.value.trim();
+  if(hasCh || hasCode){ c.classList.remove('locked'); }
+  else { c.classList.add('locked'); $('#suScopeVal').textContent='仅看本级数据'; }
+}
+$('#suFCode').addEventListener('input',unlockSuScope);
 function closeAllDD(){ ['suCtrlChannel','suCtrlPlatform','suCtrlRegion','suCtrlPath','suCtrlBind','suCtrlScope'].forEach(id=>{ const c=$('#'+id); if(c)c.classList.remove('open'); }); }
 ['suCtrlChannel','suCtrlPlatform','suCtrlRegion','suCtrlPath','suCtrlBind','suCtrlScope'].forEach(id=>{
   $('#'+id).querySelector('.sel').addEventListener('click',e=>{
-    const c=$('#'+id); const was=c.classList.contains('open'); closeAllDD(); if(!was)c.classList.add('open'); e.stopPropagation();
+    const c=$('#'+id);
+    if(id==='suCtrlScope' && c.classList.contains('locked')){ toast('请先选择渠道或填写推广码，才能切换数据范围','warn'); e.stopPropagation(); return; }
+    const was=c.classList.contains('open'); closeAllDD(); if(!was)c.classList.add('open'); e.stopPropagation();
   });
 });
 
@@ -3440,7 +3564,7 @@ $('#suBtnReset').addEventListener('click',()=>{
   $('#suFCode').value=''; $('#suFStudent').value=''; $('#suFUnit').value=''; $('#suFDateStart').value=''; $('#suFDateEnd').value='';
   viewData=STUDENTS.slice(); renderTable();
   $('#suTotalNum').textContent=39332; $('#suPgTotal').textContent='共 39332 条'; renderPager(39332);
-  buildScopeDD(); toast('已重置');
+  buildScopeDD(); unlockSuScope(); toast('已重置');
 });
 $('#suTbody').addEventListener('click',e=>{ const b=e.target.closest('[data-act="view"]'); if(!b)return; openView(viewData[+b.dataset.i]); });
 function openView(row){
@@ -3680,7 +3804,7 @@ function closeAllOrderDD(){ $$('#pageOrder .ctrl.open').forEach(c=>c.classList.r
 ['odCtrlChannel','odCtrlPlatform','odCtrlPath','odCtrlRegion','odCtrlPayType','odCtrlStatus','odCtrlScope'].forEach(id=>{
   const c=$('#'+id); if(!c) return;
   c.querySelector('.sel').addEventListener('click',e=>{
-    if(id==='odCtrlScope' && c.classList.contains('locked')){ toast('请先选择渠道，才能切换数据范围','warn'); e.stopPropagation(); return; }
+    if(id==='odCtrlScope' && c.classList.contains('locked')){ toast('请先选择渠道或填写推广码，才能切换数据范围','warn'); e.stopPropagation(); return; }
     const was=c.classList.contains('open'); closeAllOrderDD(); if(!was)c.classList.add('open'); e.stopPropagation();
   });
 });
@@ -3995,11 +4119,13 @@ let cascClass=null;
 function buildScopeDD(){ $('#stScopeDD').innerHTML=SCOPE_OPTS.map(o=>`<div class="opt ${o===sel.scope?'sel-on':''}" data-v="${o}">${o}</div>`).join(''); }
 function unlockScope(){
   const c=$('#stCtrlScope');
-  if(sel.channel){ c.classList.remove('locked'); }
+  const codeEl=$('#stFCode'); const hasCode=codeEl && codeEl.value.trim();
+  if(sel.channel || hasCode){ c.classList.remove('locked'); }
   else { c.classList.add('locked'); sel.scope='仅看本级数据'; $('#stScopeVal').textContent='仅看本级数据'; }
   buildScopeDD();
 }
 buildScopeDD();
+$('#stFCode').addEventListener('input',unlockScope);
 
 /* ---- 下拉开合 + 依赖守卫 ---- */
 function closeAllStDD(){ $$('#pageStudy .ctrl.open').forEach(c=>c.classList.remove('open')); }
@@ -4007,7 +4133,7 @@ function closeAllStDD(){ $$('#pageStudy .ctrl.open').forEach(c=>c.classList.remo
   const c=$('#'+id); if(!c) return;
   const selEl=c.querySelector('.sel');
   selEl.addEventListener('click',e=>{
-    if(id==='stCtrlScope' && c.classList.contains('locked')){ toast('请先选择渠道，才能切换数据范围','warn'); e.stopPropagation(); return; }
+    if(id==='stCtrlScope' && c.classList.contains('locked')){ toast('请先选择渠道或填写推广码，才能切换数据范围','warn'); e.stopPropagation(); return; }
     if(id==='stCtrlCourseClass' && c.classList.contains('disabled')){ toast('请先在「平台」中选中单个平台，才能选择课程分类','warn'); e.stopPropagation(); return; }
     const was=c.classList.contains('open'); closeAllStDD(); if(!was)c.classList.add('open'); e.stopPropagation();
   });
@@ -4232,18 +4358,20 @@ const cascRegion=buildCascade('ctRegionDD','ctRegionVal',REGION_TREE,(p)=>{ sel.
 function buildScopeDD(){ $('#ctScopeDD').innerHTML=SCOPE_OPTS.map(o=>`<div class="opt ${o===sel.scope?'sel-on':''}" data-v="${o}">${o}</div>`).join(''); }
 function unlockScope(){
   const c=$('#ctCtrlScope');
-  if(sel.channel){ c.classList.remove('locked'); }
+  const codeEl=$('#ctFCode'); const hasCode=codeEl && codeEl.value.trim();
+  if(sel.channel || hasCode){ c.classList.remove('locked'); }
   else { c.classList.add('locked'); sel.scope='仅看本级数据'; $('#ctScopeVal').textContent='仅看本级数据'; }
   buildScopeDD();
 }
 buildScopeDD();
+$('#ctFCode').addEventListener('input',unlockScope);
 
 /* ---- 下拉开合 + 守卫 ---- */
 function closeAllCtDD(){ $$('#pageCert .ctrl.open').forEach(c=>c.classList.remove('open')); }
 ['ctCtrlChannel','ctCtrlPlatform','ctCtrlRegion','ctCtrlCertType','ctCtrlYear','ctCtrlScope'].forEach(id=>{
   const c=$('#'+id); if(!c) return;
   c.querySelector('.sel').addEventListener('click',e=>{
-    if(id==='ctCtrlScope' && c.classList.contains('locked')){ toast('请先选择渠道，才能切换数据范围','warn'); e.stopPropagation(); return; }
+    if(id==='ctCtrlScope' && c.classList.contains('locked')){ toast('请先选择渠道或填写推广码，才能切换数据范围','warn'); e.stopPropagation(); return; }
     const was=c.classList.contains('open'); closeAllCtDD(); if(!was)c.classList.add('open'); e.stopPropagation();
   });
 });
@@ -4615,8 +4743,11 @@ function rowHtml(node,m){
     +'</tr>';
 }
 let __ents=[], __idx=[], __linePts=[], __lineW=0;
+/* 渠道明细默认折叠为前5行，点「展开」显示全部，「收起」恢复 */
+let ovExpanded=false;
+const OV_LIMIT=5;
 function updateScopeLock(){
-  const c=$('#ovCtrlScope'); const locked=!(sel.channel||sel.plat);
+  const c=$('#ovCtrlScope'); const locked=!sel.channel;
   if(locked){ c.classList.add('locked'); if(sel.scope!=='仅看本级数据'){ sel.scope='仅看本级数据'; } $('#ovScopeVal').textContent='仅看本级数据'; buildScopeDD(); }
   else { c.classList.remove('locked'); }
 }
@@ -4628,13 +4759,13 @@ function render(){
     let flat=[];
     OV.forEach(n=>{ if(n.lv==='二级') flat.push(Object.assign({lv:'二级'},n)); if(n.children) n.children.forEach(c=>flat.push(Object.assign({lv:'二级',parent:n.name},c))); });
     if(sel.channel) flat=flat.filter(x=>x.code===sel.channel);
-    flat.sort((a,b)=> b.a-a.a);
+    flat.sort((a,b)=> (b.a-b.ra)-(a.a-a.ra));
     flat.forEach(n=>{ entities.push(n); const m=aggMetrics(n,false,idx); rankRows.push({name:n.name,v:m.net}); html+=rowHtml(n,m); });
   } else {
     let tops=OV.slice();
     if(sel.level==='一级渠道') tops=tops.filter(n=>n.lv==='一级');
     if(sel.channel) tops=tops.filter(n=> n.code===sel.channel || (n.children&&n.children.some(c=>c.code===sel.channel)));
-    tops.sort((a,b)=> aggMetrics(b,inc,idx).a - aggMetrics(a,inc,idx).a);
+    tops.sort((a,b)=> aggMetrics(b,inc,idx).net - aggMetrics(a,inc,idx).net);
     tops.forEach(n=>{
       const m=aggMetrics(n,inc,idx);
       rankRows.push({name:n.name,v:m.net});
@@ -4644,6 +4775,10 @@ function render(){
     });
   }
   tb.innerHTML = html || '<tr><td colspan="8" class="empty">暂无数据</td></tr>';
+  const total=(html.match(/<tr>/g)||[]).length;
+  if(!ovExpanded && total>OV_LIMIT){ let cut=-1; for(let i=0;i<OV_LIMIT;i++) cut=tb.innerHTML.indexOf('</tr>', cut+1); tb.innerHTML=tb.innerHTML.slice(0, cut+5); }
+  const foot=$('#ovTblFoot'); foot.style.display=(total>OV_LIMIT?'':'none');
+  $('#ovTblMore').textContent=ovExpanded?'收起':'展开';
   __ents=entities; __idx=idx;
   renderKpis(entities, idx);
   renderTrend(entities, idx);
@@ -4662,7 +4797,9 @@ function renderKpis(list, idx){
   $('#ovStatChannel').textContent=list.length;
   const SR=Math.round(S), OR=Math.round(O);
   const visits=Math.round(SR*9 + OR*2);
+  const RP=Math.round(SR*1.25);
   $('#ovStatVisit').textContent=visits.toLocaleString('zh-CN');
+  $('#ovStatRegPending').textContent=RP;
   $('#ovStatReg').textContent=SR;
   $('#ovStatOrder2').textContent=OR;
 }
@@ -4710,10 +4847,13 @@ function renderRank(el, rows){
   el.innerHTML=list.map((r,i)=>'<li><span class="nm"><span class="rk">'+(i+1)+'</span><span class="tx">'+esc(r.name)+'</span></span><span class="trk"><i style="width:'+Math.max(2,Math.round(r.v/max*100))+'%"></i></span><span class="amt">'+fmtMoney(r.v)+'</span></li>').join('');
 }
 function ovCloseDD(){ $$('#pageOverview .ctrl.open').forEach(c=>c.classList.remove('open')); }
-function buildChannelDD(){
+function chOpts(kw){
   const opts=[]; OV.forEach(n=>{ opts.push({code:n.code,name:n.name}); if(n.children) n.children.forEach(c=>opts.push({code:c.code,name:c.name})); });
-  $('#ovChannelDD').innerHTML=opts.map(o=>'<div class="opt" data-v="'+o.code+'" data-name="'+esc(o.name)+'">'+esc(o.name)+'（'+o.code+'）</div>').join('');
+  const k=(kw||'').trim().toLowerCase();
+  const list=k?opts.filter(o=>(o.name||'').toLowerCase().indexOf(k)>-1 || (o.code||'').toLowerCase().indexOf(k)>-1):opts;
+  return list.map(o=>'<div class="opt'+(o.code===sel.channel?' sel-on':'')+'" data-v="'+o.code+'" data-name="'+esc(o.name)+'">'+esc(o.name)+'（'+o.code+'）</div>').join('') || '<div class="opt" style="color:#c0c4cc;cursor:default">无匹配渠道</div>';
 }
+function buildChannelDD(){ $('#ovChannelDD').innerHTML='<div style="padding:6px 10px"><input class="ipt" id="ovChSearch" placeholder="输入渠道名或推广码过滤" autocomplete="off" style="height:28px"></div><div id="ovChOpts">'+chOpts('')+'</div>'; }
 function buildScopeDD(){ $('#ovScopeDD').innerHTML=SCOPE.map(o=>'<div class="opt'+(o===sel.scope?' sel-on':'')+'" data-v="'+o+'">'+o+'</div>').join(''); }
 function buildTimeDD(){ $('#ovTimeDD').innerHTML=TIME_OPTS.map(t=>'<div class="opt'+(t===sel.time?' sel-on':'')+'" data-v="'+t+'">'+t+'</div>').join(''); }
 function platOpts(kw){ const k=(kw||'').trim(); return PLAT.filter(p=>!k||p.name.indexOf(k)>-1).map(p=>'<div class="opt" data-v="'+esc(p.name)+'">'+esc(p.name)+'</div>').join('')||'<div class="opt" style="color:#c0c4cc;cursor:default">无匹配平台</div>'; }
@@ -4723,8 +4863,10 @@ $('#ovTimeDD').addEventListener('click',e=>{ const o=e.target.closest('.opt'); i
 $('#ovLevelDD').addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(o&&o.dataset.v){ sel.level=o.dataset.v; const v=$('#ovLevelVal'); v.textContent=o.dataset.v; v.classList.remove('ph'); $$('#ovLevelDD .opt').forEach(x=>x.classList.toggle('sel-on',x===o)); ovCloseDD(); render(); } });
 $('#ovChannelDD').addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(o&&o.dataset.v){ sel.channel=o.dataset.v; const v=$('#ovChannelVal'); v.textContent=o.dataset.name; v.classList.remove('ph'); $$('#ovChannelDD .opt').forEach(x=>x.classList.toggle('sel-on',x===o)); ovCloseDD(); render(); } });
 $('#ovScopeDD').addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(o&&o.dataset.v){ sel.scope=o.dataset.v; $('#ovScopeVal').textContent=o.dataset.v; buildScopeDD(); ovCloseDD(); render(); } });
+$('#ovChannelDD').addEventListener('input',e=>{ if(e.target.id==='ovChSearch'){ $('#ovChOpts').innerHTML=chOpts(e.target.value.trim()); } });
 $('#ovPlatformDD').addEventListener('input',e=>{ if(e.target.id==='ovPlSearch'){ $('#ovPlOpts').innerHTML=platOpts(e.target.value.trim()); } });
 $('#ovPlatformDD').addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(o&&o.dataset.v){ sel.plat=o.dataset.v; const v=$('#ovPlatformVal'); v.textContent=o.dataset.v; v.classList.remove('ph'); ovCloseDD(); render(); } });
+$('#ovTblMore').addEventListener('click',function(){ ovExpanded=!ovExpanded; render(); });
 $('#ovTbody').addEventListener('click',e=>{
   const link=e.target.closest('.ov-link'); if(link){ toast('演示原型：进入「'+link.dataset.name+'」的订单/学员明细','warn'); }
 });
@@ -4748,14 +4890,14 @@ $('#ovTrend').addEventListener('mouseleave',function(){
   for(let j=0;j<dots.length;j++) dots[j].classList.remove('on');
 });
 /* 统计口径说明弹层 */
-var OV_HELP={bind:{t:'绑定学员如何统计？',d:'指在所选筛选时间范围内、状态为「已绑定」的学员数量，会随时间范围变化。例如筛选近半年时绑定学员可能为 100，筛选全部时间时可能变为 10（取决于该窗口内的绑定 / 解绑状态）。'}};
+var OV_HELP={bind:{t:'绑定学员如何统计？',d:'指在所选筛选时间范围内、当时状态为「已绑定」的学员数量。\n例如学员当前状态是已失效/待绑定，但在筛选时间范围内当时的状态是已绑定，就会统计在内。'}};
 function hideHelp(){ var pop=document.getElementById('ovHelpPop'); if(pop){ pop.classList.remove('show'); pop.dataset.for=''; } }
 function showHelp(icon){
   var key=icon.dataset.help, data=OV_HELP[key]; if(!data) return;
   var pop=document.getElementById('ovHelpPop');
   if(!pop){ pop=document.createElement('div'); pop.id='ovHelpPop'; pop.className='ov-pop'; document.body.appendChild(pop); }
   if(pop.dataset.for===key && pop.classList.contains('show')){ hideHelp(); return; }
-  pop.innerHTML='<span class="ov-pop-x" data-close>✕</span><div class="ov-pop-t">'+esc(data.t)+'</div><div>'+esc(data.d)+'</div>';
+  pop.innerHTML='<span class="ov-pop-x" data-close>✕</span><div class="ov-pop-t">'+esc(data.t)+'</div><div>'+data.d.split('\n').map(esc).join('<br>')+'</div>';
   pop.classList.add('show'); pop.dataset.for=key;
   var r=icon.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight;
   var vw=window.innerWidth||1200, vh=window.innerHeight||900;
@@ -4783,7 +4925,7 @@ function resetFilter(){
   $('#ovTimeVal').textContent='近一年';
   $$('#ovLevelDD .opt').forEach(x=>x.classList.remove('sel-on'));
   $$('#ovChannelDD .opt').forEach(x=>x.classList.remove('sel-on'));
-  buildScopeDD(); buildTimeDD(); buildPlatDD(); render();
+  buildScopeDD(); buildTimeDD(); buildPlatDD(); buildChannelDD(); render();
 }
 $('#ovBtnSearch').addEventListener('click',render);
 $('#ovBtnReset').addEventListener('click',resetFilter);
@@ -4794,6 +4936,7 @@ if(typeof ResizeObserver!=='undefined'){
   const ro=new ResizeObserver(function(){ const w=$('#ovTrend').clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; renderTrend(__ents,__idx); } });
   ro.observe($('#ovTrend'));
 }
+
 })();
 </script>
 
@@ -5238,6 +5381,7 @@ function switchPage(name){
   $('#tabPushcfg').classList.toggle('active', name==='pushcfg');
   $('#tabCert').classList.toggle('active', name==='cert');
   document.querySelector('.content').scrollTop=0;
+  if(window.__qrSync) window.__qrSync(name);
 }
 $$('#subChannel .sub-item').forEach(s=>s.addEventListener('click',()=>{
   if(s.dataset.page) switchPage(s.dataset.page);
@@ -5847,6 +5991,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     $('#subQuery').classList.add('show'); $('#menuQuery').classList.add('open');
     $('#crumbCur').textContent=QSPAGES[name]||'';
     applyQsView(); document.querySelector('.content').scrollTop=0;
+    if(window.__qrSync) window.__qrSync('query');
   }
 
   /* ---------- 事件绑定 ---------- */
@@ -5938,6 +6083,306 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
   window.addEventListener('scroll',syncAll,true);
   window.addEventListener('resize',syncAll);
+})();
+</script>
+
+<script>
+/* ================= 全局/页面规则悬浮入口（所有后管端页面共用） ================= */
+(function(){
+  var NAMES={overview:'渠道概况',list:'渠道列表',promo:'推广码列表',student:'渠道学员',order:'渠道订单',finance:'渠道财务',study:'学习记录',audit:'渠道审核',pushcfg:'推广配置',cert:'证书记录'};
+  var RULES={
+    overview:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">时间范围：本月 / 近半年 / 近一年 / 全部时间</div>',
+      '<div class="qr-sub2">本月：当月，有几天算几天，不包含当天</div>',
+      '<div class="qr-sub2">近半年：近6个月，包含本月，不包含当天</div>',
+      '<div class="qr-sub2">近一年（默认选中项）：近12个月，包含本月，不包含当天</div>',
+      '<div class="qr-sub2">全部时间：2025年4月（第一笔渠道订单开始）至今，不包含当天</div>',
+      '<div class="qr-li">层级：一级渠道 / 二级渠道，选哪个统计哪个，不选全局统计</div>',
+      '<div class="qr-li">渠道：下拉单，可输入后模糊搜索，支持输入渠道名或推广码</div></div>',
+      '<div class="qr-sec"><div class="qr-h">KPI模块（仅统计线上支付的订单）</div>',
+      '<div class="qr-li">支付金额 / 退款金额：对应财务中的支付金额和退款金额</div>',
+      '<div class="qr-li">完成订单：订单状态已完成+部分退款，全部退款的不算</div>',
+      '<div class="qr-li">绑定学员：指定时间范围内，学员当时的状态是已绑定的（如学员当前推广码状态是已失效或待绑定，但筛选时间范围内，学员当时的状态是已绑定，则会计入统计）</div>',
+      '<div class="qr-li">平台数：指定时间范围内，在推广平台的总数（推广权限未生效的不算在内）</div>',
+      '<div class="qr-li">渠道数：指定时间范围内，有推广权限的渠道总数（无推广权限的不算，如未设置推广平台，或推广周期失效/未生效）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">推广走势（仅统计线上支付的订单）</div>',
+      '<div class="qr-li">金额按财务净额进行统计，即支付金额-退款金额，横坐标时间纵坐标金额</div>',
+      '<div class="qr-li">筛选本月：按当月每日（横坐标当月所有日期）</div>',
+      '<div class="qr-li">筛选近半年/近一年：横坐标按月展示</div>',
+      '<div class="qr-li">筛选所有时间：横坐标按月，非当年时间需带有年份，如25/4，代表2025年4月</div>',
+      '<div class="qr-li">鼠标悬停节点可查看对应时间点的金额</div></div>',
+      '<div class="qr-sec"><div class="qr-h">渠道业绩排行</div>',
+      '<div class="qr-li">筛选时间范围内，推广净额排行前10位，显示渠道名称</div>',
+      '<div class="qr-li">净额是0的渠道，不展示在排行中</div></div>',
+      '<div class="qr-sec"><div class="qr-h">平台业绩排行</div>',
+      '<div class="qr-li">筛选时间范围内，推广净额排行前10位，显示渠道简称</div>',
+      '<div class="qr-li">净额是0的平台，不展示在排行中</div></div>',
+      '<div class="qr-sec"><div class="qr-h">渠道明细</div>',
+      '<div class="qr-li">筛选时间内所有渠道，即KPI版块中的“渠道数”明细</div>',
+      '<div class="qr-li">默认展示净额最靠前的5个渠道，可通过展开查看所有渠道</div></div>',
+      '<div class="qr-sec"><div class="qr-h">推广链接访问与转化</div>',
+      '<div class="qr-li">推广链接访问次数：PC及H5的登录、注册、首页推广链接访问总数</div>',
+      '<div class="qr-li">注册/待绑定学员数：注册后直接绑定 + 老学员访问后预绑定的人数</div>',
+      '<div class="qr-li">绑定学员数：注册后直接绑定的人数 + 预绑定后完成线上支付的人数，与KPI模块“绑定学员”一致</div>',
+      '<div class="qr-li">订单数：与KPI模块“完成订单”一致</div></div>'
+    ].join(''),
+    list:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">层级：一级渠道 / 二级渠道</div>',
+      '<div class="qr-li">渠道：下拉单，单选，可输入后模糊搜索渠道名</div>',
+      '<div class="qr-li">联系人：输入框，按联系人 / 联系方式匹配</div>',
+      '<div class="qr-li">平台：下拉单，可输入后模糊搜索平台名称，多选，支持站点分组（同全局规则第2条）</div>',
+      '<div class="qr-li">推广码：输入框</div>',
+      '<div class="qr-li">快捷：即将到期 / 生效中 / 待生效 / 已到期</div>',
+      '<div class="qr-sub2">「即将到期」隶属于「生效中」：剩余有效期小于720小时（约30天）即标记即将到期</div>',
+      '<div class="qr-sub2">筛选生效中会包含即将到期（同全局规则第5条）</div>',
+      '<div class="qr-li">有效期：区间筛选，按日（YYYY-MM-DD，同全局规则第4条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表</div>',
+      '<div class="qr-li">推广平台：该渠道已分配推广权限的平台数量（包含禁用平台）</div>',
+      '<div class="qr-li">有效推广平台：既有推广权限、且平台当前处于启用状态、同时推广码未停用的平台数量（同全局规则第6条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">添加 / 编辑渠道</div>',
+      '<div class="qr-li">点击【添加渠道】/【更多-信息编辑】</div>',
+      '<div class="qr-li">基础信息（与当前保持一致）：渠道名称、用户名（6-15位英文和数字）、密码（密码不少于6位，数字、字母(区分大小写)、特殊符号(!@#$*)中的两个或多个！）、联系人、联系方式</div>',
+      '<div class="qr-li">签约信息：</div>',
+      '<div class="qr-sub2">推广生效日期（立即生效 / 指定生效日期）：不允许选择过去时间</div>',
+      '<div class="qr-sub2">推广截止日期（当年12月31日 23:59:59 / 指定截止日期）：不允许早于推广生效日期</div></div>',
+      '<div class="qr-sec"><div class="qr-h">更多 - 签约信息</div>',
+      '<div class="qr-li">点击【更多 - 签约信息】</div>',
+      '<div class="qr-li">签约信息：</div>',
+      '<div class="qr-sub2">反显当前推广周期</div>',
+      '<div class="qr-sub2">展示当前推广周期状态</div>',
+      '<div class="qr-li">签约记录：</div>',
+      '<div class="qr-sub2">记录签约节点，功能更新时，默认所有渠道第一个签约记录为渠道创建时间</div>',
+      '<div class="qr-sub2">生效中 / 即将到期：展示【续约】按钮</div>',
+      '<div class="qr-sub2">已到期：展示【签约】按钮</div>',
+      '<div class="qr-li">续约（生效中 / 即将到期）</div>',
+      '<div class="qr-sub2">反显当前推广周期 / 状态 及 续约日期选择</div>',
+      '<div class="qr-sub2">续约至【20xx年12月31日 23:59:59】：20xx年为当前年份的下一年</div>',
+      '<div class="qr-sub2">续约指定日期：指定截止日期不可晚于当前时间（2026-12-17 12:00:00）</div>',
+      '<div class="qr-sub2" style="color:var(--primary)">可使用续约功能达到缩短或延长当前渠道推广周期的作用</div>',
+      '<div class="qr-li">签约（已到期）</div>',
+      '<div class="qr-sub2">反显当前推广周期 / 状态 及 签约信息</div>',
+      '<div class="qr-sub2">推广生效日期 及 推广截止日期，规则与创建渠道时一致</div></div>',
+      '<div class="qr-sec"><div class="qr-h">查看</div>',
+      '<div class="qr-li">点击查看展开渠道信息详情页面</div>',
+      '<div class="qr-li">该页面包含渠道基础信息（详见原型）、当前推广周期及状态，以及推广平台列表</div>',
+      '<div class="qr-li">平台列表：</div>',
+      '<div class="qr-sub2">新增「平台状态」展示，为平台的启用 / 禁用状态</div>',
+      '<div class="qr-sub2">去掉原有 PC / H5 链接展示，汇总至「推广链接 - 查看链接」列</div>',
+      '<div class="qr-sub2">增加「权限状态」列，权限可在推广管理中人工停用（即给某一渠道去掉某平台的推广权限）</div>',
+      '<div class="qr-li">推广链接详情：</div>',
+      '<div class="qr-sub2">汇总 PC 及 H5 各个推广链接地址，新增【登录页链接】</div>',
+      '<div class="qr-sub2" style="color:var(--primary)">登录页链接地址规则由技术决定</div>',
+      '<div class="qr-sub2">H5 各推广链接新增【生成 / 查看二维码】功能：生成后自动入库。此二维码与【渠道查询系统 · 渠道信息 · 查看链接详情】通用，即任一侧生成后，另一侧同一链接只显示【查看二维码】、无需重复生成；500×500 白底细边框 PNG 格式</div>',
+      '<div class="qr-li">二级渠道【查看】</div>',
+      '<div class="qr-sub2">统计当前一级渠道已有的二级渠道数量</div>',
+      '<div class="qr-sub2">可查看一级渠道旗下的二级渠道列表</div>',
+      '<div class="qr-sub2">列字段「当前绑定学员」：二级渠道学员推广码状态为「已绑定」的学员总数（当前数据）</div>',
+      '<div class="qr-sub2">列字段「完成总订单」：二级渠道所有已完成订单数（已完成、部分退款）</div>',
+      '<div class="qr-sub2">其他展示项详见原型，1019、1048</div></div>',
+      '<div class="qr-sec"><div class="qr-h">更多 - 推广管理</div>',
+      '<div class="qr-li">点击【更多 - 推广管理】可进入渠道推广管理页面</div>',
+      '<div class="qr-li">展示内容大致与【查看】一致，多出两处管理功能</div>',
+      '<div class="qr-li">列表 - 操作：可在此处对渠道已有推广平台的推广权限进行快速【启用 / 停用】</div>',
+      '<div class="qr-li">添加平台：</div>',
+      '<div class="qr-sub2">默认展示所有状态是「启用」且没有被勾选授权的子站平台，即不再展示禁用平台</div>',
+      '<div class="qr-sub2">支持站点分组功能</div>',
+      '<div class="qr-sub2">勾选后「下一步」，需给出二次确认提示（与当前一致，详见原型）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">上下级维护（设置上级 / 升级 / 二级拆分）</div>',
+      '<div class="qr-li">二级渠道：更多下拉单展示「升级」操作，可将二级渠道从上级脱离，恢复为独立的一级渠道（与当前功能逻辑保持一致）</div>',
+      '<div class="qr-li">没有二级渠道的一级渠道：更多下拉单展示「设置上级」，可为当前渠道选择上级，变为二级渠道后数据纳入上级汇总（与当前功能逻辑保持一致，原型见1065、1063、1061、1058）</div>',
+      '<div class="qr-li">拥有二级渠道的一级渠道：更多下拉单展示「二级拆分」，可解除当前渠道的全部下级归属关系，操作不可撤销（与当前功能逻辑保持一致，原型见1019、1048）</div></div>'
+    ].join(''),
+    promo:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">权限状态：为平台推广码自身启用/停用状态，与平台启用/禁用无关</div></div>',
+      '<div class="qr-sec"><div class="qr-h">统计条</div>',
+      '<div class="qr-li">有效推广码：处于生效期、平台为启用 且 权限状态为启用的推广码数量</div>',
+      '<div class="qr-li">访问量：带该推广码的推广链接展示次数（PV，不去重，同全局规则第8条）</div>',
+      '<div class="qr-li">即将到期：剩余有效期小于720小时的推广码数量（停用的也统计在内）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表</div>',
+      '<div class="qr-li">汇总所有渠道在所有平台的所有推广码</div>',
+      '<div class="qr-li">绑定学员：当前状态是“已绑定”的学员</div>',
+      '<div class="qr-li">完成订单数：已完成、部分退款订单</div>',
+      '<div class="qr-li">订单金额：支付金额-退款金额，及完成订单数剩余金额</div></div>'
+    ].join(''),
+    student:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">渠道 / 平台 / 推广码：下拉单，可输入后模糊搜索（同全局规则第2条）</div>',
+      '<div class="qr-li">学员：输入框，按姓名 / 手机号 / 身份证号匹配</div>',
+      '<div class="qr-li">单位：输入框，按单位名称匹配</div>',
+      '<div class="qr-li">地区：省 / 市 / 区县三级联动，单选，可只选到任意一级（同全局规则第3条）</div>',
+      '<div class="qr-li">注册途径：下拉单</div>',
+      '<div class="qr-li">注册日期：区间筛选，按日（YYYY-MM-DD，同全局规则第4条）</div>',
+      '<div class="qr-li">绑定状态：预绑定 / 已绑定 / 已失效（口径同全局规则第7条）</div>',
+      '<div class="qr-li">数据范围：仅看本级 / 包含二级，未选渠道或推广码前锁定（同全局规则第1条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">顶部统计（随筛选联动）</div>',
+      '<div class="qr-li">共有 / 已绑定 / 预绑定 / 已失效：按学员当前绑定状态分别计数（三态口径同全局规则第7条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表</div>',
+      '<div class="qr-li">列含：学员 / 身份证号 / 地区 / 单位名称 / 绑定时间 / 绑定状态 / 推广码 / 渠道 / 平台 / 渠道层级 / 上级渠道 / 操作</div>',
+      '<div class="qr-li">身份证号等敏感字段按脱敏规则展示（示例数据）</div>',
+      '<div class="qr-li">绑定状态：预绑定 / 已绑定 / 已失效（同全局规则第7条）</div>',
+      '<div class="qr-li">操作：提供【查看】按钮，打开该学员的档案弹框</div></div>',
+      '<div class="qr-sec"><div class="qr-h">查看（学员档案弹框）</div>',
+      '<div class="qr-li">点击列表行【查看】</div>',
+      '<div class="qr-li">基础信息：姓名 / 手机号 / 身份证号 / 地区 / 单位等学员档案字段</div>',
+      '<div class="qr-li">注册信息：注册途径、注册时间等</div>',
+      '<div class="qr-li">绑定记录：以时间线展示该学员各次绑定 / 预绑定 / 失效的流转及对应推广码、渠道</div></div>',
+      '<div class="qr-sec"><div class="qr-h">导出</div>',
+      '<div class="qr-li">点击工具栏【完整导出】/【导出】，按当前筛选条件导出学员列表</div></div>'
+    ].join(''),
+    order:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">渠道 / 平台 / 推广码：下拉单，可输入后模糊搜索（同全局规则第2条）</div>',
+      '<div class="qr-li">学员：输入框，按姓名 / 手机号 / 身份证号匹配</div>',
+      '<div class="qr-li">单位：输入框，按单位名称匹配</div>',
+      '<div class="qr-li">地区：省 / 市 / 区县三级联动，单选（同全局规则第3条）</div>',
+      '<div class="qr-li">注册途径：下拉单</div>',
+      '<div class="qr-li">注册日期 / 下单时间 / 支付时间 / 退款时间：均为区间筛选，按日（YYYY-MM-DD，同全局规则第4条）</div>',
+      '<div class="qr-li">支付类型：下拉单</div>',
+      '<div class="qr-li">订单状态：级联选择，取末级（如「已退款」下分线上退款 / 线下退款）</div>',
+      '<div class="qr-li">订单编号：输入框</div>',
+      '<div class="qr-li">数据范围：仅看本级 / 包含二级，未选渠道或推广码前锁定（同全局规则第1条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">顶部统计（随筛选联动）</div>',
+      '<div class="qr-li">汇总条按当前筛选结果实时展示订单数、支付金额、退款金额等合计</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表</div>',
+      '<div class="qr-li">列含：订单编号 / 学员 / 身份证号 / 支付金额(元) / 下单时间 / 状态 / 支付时间 / 支付方式 / 推广码 / 渠道 / 平台 / 渠道层级 / 上级渠道 / 操作</div>',
+      '<div class="qr-li">状态：待支付 / 已支付 / 已完成 / 已退款 等，仅统计线上支付订单口径与概况一致</div>',
+      '<div class="qr-li">身份证号按脱敏规则展示（示例数据）</div>',
+      '<div class="qr-li">操作：提供【查看】按钮，打开该订单详情弹框</div></div>',
+      '<div class="qr-sec"><div class="qr-h">订单详情（弹框）</div>',
+      '<div class="qr-li">点击列表行【查看】</div>',
+      '<div class="qr-li">订单信息：订单编号、学员、金额、下单 / 支付时间、支付方式、渠道及推广码等</div>',
+      '<div class="qr-li">商品信息表：课程名称 / 课程分类 / 价格 / 学时 / 年份 / 记录 / 课程状态 / 退款移除时间 / 备注</div>',
+      '<div class="qr-li">退款信息表（有退款时展示）：退款时间 / 操作时间 / 退款金额 / 退款方式 / 退款课程，并给出退款合计</div></div>',
+      '<div class="qr-sec"><div class="qr-h">导出</div>',
+      '<div class="qr-li">点击工具栏【完整导出】/【导出】，按当前筛选条件导出订单列表</div></div>'
+    ].join(''),
+    finance:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">渠道 / 平台 / 推广码：下拉单，可输入后模糊搜索（同全局规则第2条）</div>',
+      '<div class="qr-li">流水时间：区间筛选（默认区间为示例数据）</div>',
+      '<div class="qr-li">订单编号：输入框</div>',
+      '<div class="qr-li">支付类型：级联下拉</div>',
+      '<div class="qr-li">用户信息：输入框，按姓名 / 手机号 / 身份证号匹配</div>',
+      '<div class="qr-li">单位名称：输入框</div>',
+      '<div class="qr-li">所在地区：省 / 市 / 区县三级联动，单选（同全局规则第3条）</div>',
+      '<div class="qr-li">数据范围：仅看本级 / 包含二级，未选渠道或推广码前锁定（同全局规则第1条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">顶部统计（随筛选联动）</div>',
+      '<div class="qr-li">数据条目 / 总订单数 / 人数 / 总支付金额 / 总退款金额</div>',
+      '<div class="qr-li">人数按身份证号去重统计，同一人多次流水只计一次</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表（流水账口径）</div>',
+      '<div class="qr-li">按流水时间逐条记录每一笔支付 / 退款流水，同一订单的支付与退款分行展示</div>',
+      '<div class="qr-li">列含：订单编号 / 用户姓名 / 身份证号 / 参考均价 / 支付金额 / 退款金额 / 流水时间 / 支付方式 / 订单状态 / 推广码 / 渠道 / 平台 / 渠道层级 / 上级渠道</div>',
+      '<div class="qr-li">净额 = 支付金额 − 退款金额；本页为财务流水的只读视图，不提供行内操作</div></div>',
+      '<div class="qr-sec"><div class="qr-h">导出</div>',
+      '<div class="qr-li">点击工具栏【完整导出】/【导出】，按当前筛选条件导出流水明细</div></div>'
+    ].join(''),
+    study:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">渠道 / 推广码：下拉单，可输入后模糊搜索</div>',
+      '<div class="qr-li">平台：多选，已选项以胶囊 chip 展示、可输入搜索；禁用的平台也需展示供筛选（同全局规则第2条）</div>',
+      '<div class="qr-li">学员：输入框，按姓名 / 手机号 / 身份证号匹配</div>',
+      '<div class="qr-li">单位：输入框；地区：省 / 市 / 区县三级联动，单选（同全局规则第3条）</div>',
+      '<div class="qr-li">缴费时间 / 最后学习：区间筛选，按日（YYYY-MM-DD，同全局规则第4条）</div>',
+      '<div class="qr-li">课程类型：输入下拉，可输入匹配</div>',
+      '<div class="qr-li">课程分类：级联依赖课程类型，未选课程类型前置灰不可选，选定类型后再加载对应分类</div>',
+      '<div class="qr-li">课程年份 / 完成度 / 课程名称</div>',
+      '<div class="qr-li">数据范围：仅看本级 / 包含二级，未选渠道或推广码前锁定（同全局规则第1条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">顶部统计（随筛选联动）</div>',
+      '<div class="qr-li">共有（条数）与人数分别统计，人数按身份证号去重</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表</div>',
+      '<div class="qr-li">列含：渠道 / 平台 / 推广码 / 渠道层级 / 上级渠道 / 学员 / 身份证号 / 课程名称 / 类型 / 分类 / 学时 / 年份 / 学习时间 / 学习记录</div>',
+      '<div class="qr-li">身份证号按脱敏规则展示（示例数据）</div>',
+      '<div class="qr-li">一条记录对应「某学员 · 某课程」的学习进度，学习记录列展示完成度等明细；本页为只读视图，不提供行内操作</div></div>',
+      '<div class="qr-sec"><div class="qr-h">导出</div>',
+      '<div class="qr-li">点击工具栏【完整导出】/【导出】，按当前筛选条件导出学习记录</div></div>'
+    ].join(''),
+    cert:[
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">渠道 / 平台 / 推广码：下拉单，可输入后模糊搜索（同全局规则第2条）</div>',
+      '<div class="qr-li">学员：输入框，按姓名 / 手机号 / 身份证号匹配</div>',
+      '<div class="qr-li">单位：输入框；地区：省 / 市 / 区县三级联动，单选（同全局规则第3条）</div>',
+      '<div class="qr-li">申请时间：区间筛选，按日（YYYY-MM-DD，同全局规则第4条）</div>',
+      '<div class="qr-li">证书类型 / 证书名称 / 证书年份</div>',
+      '<div class="qr-li">数据范围：仅看本级 / 包含二级，未选渠道或推广码前锁定（同全局规则第1条）</div></div>',
+      '<div class="qr-sec"><div class="qr-h">顶部统计（随筛选联动）</div>',
+      '<div class="qr-li">共有（条数）与人数分别统计，人数按身份证号去重</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表</div>',
+      '<div class="qr-li">列含：渠道 / 推广码 / 渠道层级 / 上级渠道 / 平台 / 学员 / 身份证号 / 证书名称 / 类型 / 年份 / 申请时间 / 证书编号</div>',
+      '<div class="qr-li">身份证号按脱敏规则展示（示例数据）；本页为证书记录的只读视图，不提供行内操作</div></div>',
+      '<div class="qr-sec"><div class="qr-h">导出</div>',
+      '<div class="qr-li">点击工具栏【完整导出】/【导出】，按当前筛选条件导出证书记录</div></div>'
+    ].join(''),
+    audit:[
+      '<div class="qr-sec"><div class="qr-h">审核状态（Tab）</div>',
+      '<div class="qr-li">待审核（带待处理数量角标） / 已审核 / 已驳回，点击 Tab 切换列表数据</div></div>',
+      '<div class="qr-sec"><div class="qr-h">筛选项</div>',
+      '<div class="qr-li">一级渠道：下拉单</div>',
+      '<div class="qr-li">渠道推广码：输入框</div>',
+      '<div class="qr-li">二级渠道：输入框，模糊匹配二级渠道名称</div></div>',
+      '<div class="qr-sec"><div class="qr-h">列表</div>',
+      '<div class="qr-li">列含：推广码 / 二级渠道名称 / 联系人 / 联系方式 / 申请推广平台数 / 生效时间 / 截止时间 / 上级渠道 / 上级推广码 / 申请时间 / 审核时间 / 操作</div>',
+      '<div class="qr-li">待审核 Tab 的操作列提供【查看】【审核通过】【驳回】；已审核 / 已驳回 Tab 仅可【查看】</div></div>',
+      '<div class="qr-sec"><div class="qr-h">申请详情（弹框）</div>',
+      '<div class="qr-li">点击列表行【查看】</div>',
+      '<div class="qr-li">申请信息：二级渠道名称、联系人、联系方式、申请的推广周期等</div>',
+      '<div class="qr-li">申请的推广平台表：平台 / 域名 / 平台状态</div>',
+      '<div class="qr-li">渠道查询系统登录信息：为该二级渠道分配的查询系统账号信息</div>',
+      '<div class="qr-li">审核记录：以时间线展示历次审核 / 驳回节点及意见</div></div>',
+      '<div class="qr-sec"><div class="qr-h">审核通过 · 开通推广权限（弹框）</div>',
+      '<div class="qr-li">点击列表行【审核通过】</div>',
+      '<div class="qr-li">推广码：由系统按顺序自动分配，不支持手动填写</div>',
+      '<div class="qr-li">生效时间：立即生效 / 指定生效日期</div>',
+      '<div class="qr-li">截止时间：当年12月31日 / 指定截止日期</div>',
+      '<div class="qr-sub2">生效时间 / 截止时间默认反显申请人填写的推广周期，审核员可酌情调整</div></div>',
+      '<div class="qr-sec"><div class="qr-h">驳回申请（弹框）</div>',
+      '<div class="qr-li">点击列表行【驳回】</div>',
+      '<div class="qr-li">填写驳回原因：文本框，限100字，提交后该原因将展示给对应的二级渠道</div></div>'
+    ].join(''),
+    pushcfg:[
+      '<div class="qr-sec"><div class="qr-h">推广配置（Tab）</div>',
+      '<div class="qr-li">推广码预绑定有效期：预设 7 / 14 / 21 天，或自定义 1–365 天（对应全局规则第7条预绑定时限）</div>',
+      '<div class="qr-li">超时仍未完成线上支付的预绑定学员，自动释放为「已失效」</div>',
+      '<div class="qr-li">提供【保存】与【恢复默认】：恢复默认回到出厂时限</div></div>',
+      '<div class="qr-sec"><div class="qr-h">导入配置（Tab · 二期）</div>',
+      '<div class="qr-li">上传限制：每日上传学员数量（默认100条/日）、单个学员最多上传次数（默认3次），所有二级渠道共用同一上限</div>',
+      '<div class="qr-li">同一学员按身份证号识别，同一平台超过次数上限时该行导入失败</div></div>',
+      '<div class="qr-sec"><div class="qr-h">渠道上传记录</div>',
+      '<div class="qr-li">筛选：渠道 / 平台 / 推广码 / 上传时间</div>',
+      '<div class="qr-li">列含：文件名 / 渠道 / 平台 / 推广码 / 上传时间 / 上传学员数 / 成功预绑定 / 不可预绑定 / 状态 / 操作</div>',
+      '<div class="qr-li">已绑定他人推广码的学员计入「不可预绑定」，且不展示其归属渠道</div>',
+      '<div class="qr-li">操作：提供【详情】按钮，打开该次上传的学员明细弹框</div></div>',
+      '<div class="qr-sec"><div class="qr-h">上传记录详情（弹框）</div>',
+      '<div class="qr-li">点击列表行【详情】</div>',
+      '<div class="qr-li">记录信息：文件名、渠道、平台、推广码、上传时间及各状态数量汇总</div>',
+      '<div class="qr-li">学员明细表：序号 / 姓名 / 手机号 / 身份证号 / 预绑定结果（示例数据）</div></div>'
+    ].join('')
+  };
+  function $id(i){ return document.getElementById(i); }
+  function curKey(){
+    var d=document.body.getAttribute('data-cur'); if(d) return d;
+    var q=$id('qsWrap'); if(q && q.style.display!=='none') return 'query';
+    var a=document.querySelector('#subChannel .sub-item.active'); return a?a.getAttribute('data-page'):'overview';
+  }
+  function refreshFab(){ var f=$id('qrFab'); if(f) f.style.display=(curKey()==='query'?'none':''); }
+  function fillPage(){
+    var k=curKey();
+    var body=document.querySelector('#qrPage .qr-body');
+    var sub=document.querySelector('#qrPage .qr-sub');
+    if(sub) sub.textContent='（'+(NAMES[k]||'')+'）';
+    if(body) body.innerHTML=RULES[k]||'<div class="qr-tip">该页面暂无专属规则说明。</div>';
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest) return;
+    var o=e.target.closest('[data-qr-open]');
+    if(o){ var id=o.getAttribute('data-qr-open'); var m=$id(id); if(m){ if(id==='qrPage') fillPage(); m.classList.add('show'); } return; }
+    var c=e.target.closest('[data-qr-close]');
+    if(c){ var mk=c.closest('.qr-mask'); if(mk) mk.classList.remove('show'); }
+  });
+  window.__qrSync=function(){ refreshFab(); };
+  refreshFab();
 })();
 </script>
 </body>
