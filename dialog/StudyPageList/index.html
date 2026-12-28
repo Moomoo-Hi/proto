@@ -27,8 +27,9 @@
   .btn-primary { background: #409eff; color: #fff; border: none; border-radius: 4px;
     padding: 7px 15px; font-size: 13px; cursor: pointer; line-height: 1; }
   .btn-primary:hover { background: #66b1ff; }
-  .op-cell { white-space: nowrap; }
-  .op-cell .link { margin-right: 16px; }
+  th.th-center, td.col-terminal { text-align: center; }
+  th.th-left, td.col-op { text-align: left; }
+  td.col-op { white-space: nowrap; }
   .footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 16px 20px; font-size: 13px; color: #606266; }
   .page-size { border: 1px solid #dcdfe6; border-radius: 4px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 8px; }
   .pager { display: inline-flex; align-items: center; gap: 6px; }
@@ -84,7 +85,7 @@
             <th>章节名称</th><th>课时名称</th><th>观看记录</th><th>课件时长</th><th>观看进度</th>
             <th><span class="sort">开始学习时间<span class="arrows"><span>▲</span><span>▼</span></span></span></th>
             <th><span class="sort">最近学习时间<span class="arrows"><span>▲</span><span>▼</span></span></span></th>
-            <th>终端</th><th>操作</th>
+            <th class="th-center">终端</th><th class="th-left">操作</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -155,9 +156,8 @@
       '<td class="progress">100%</td>'+
       '<td>2026-08-18 14:20:48</td>'+
       '<td>2026-08-18 14:21:20</td>'+
-      '<td></td>'+
-      '<td class="op-cell"><span class="link">手工批量设置</span>'+
-      '<button class="btn-primary" data-sec="'+r[2]+'">学习时长</button></td>';
+      '<td class="col-terminal"><span class="link">手工批量设置</span></td>'+
+      '<td class="col-op"><button class="btn-primary" data-sec="'+r[2]+'">学习时长</button></td>';
     tb.appendChild(tr);
   });
 
