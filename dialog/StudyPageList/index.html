@@ -1,1 +1,272 @@
-<!doctype html><meta charset=utf-8><title>StudyPageList placeholder</title><p>placeholder: StudyPageList</p>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习明细</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: #eef1f5; color: #606266; padding: 24px; font-size: 14px;
+  }
+  .panel { width: 1300px; max-width: 100%; background: #fff; border-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden; }
+  .title-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; }
+  .title-row h2 { font-size: 16px; font-weight: 600; color: #303133; }
+  .close-x { font-size: 20px; color: #909399; cursor: pointer; line-height: 1; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 1180px; }
+  thead th { text-align: left; font-weight: 500; color: #505a6e; background: #fafafa;
+    padding: 12px 16px; border-top: 1px solid #ebeef5; border-bottom: 1px solid #ebeef5; white-space: nowrap; }
+  tbody td { padding: 13px 16px; border-bottom: 1px solid #f0f2f5; color: #606266; white-space: nowrap; }
+  td.progress { color: #909399; }
+  .sort { display: inline-flex; align-items: center; gap: 4px; }
+  .sort .arrows { display: inline-flex; flex-direction: column; line-height: 6px; font-size: 8px; color: #c0c4cc; }
+  .link { color: #606266; cursor: pointer; }
+  .btn-primary { background: #409eff; color: #fff; border: none; border-radius: 4px;
+    padding: 7px 15px; font-size: 13px; cursor: pointer; line-height: 1; }
+  .btn-primary:hover { background: #66b1ff; }
+  .op-cell { white-space: nowrap; }
+  .op-cell .link { margin-right: 16px; }
+  .footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 16px 20px; font-size: 13px; color: #606266; }
+  .page-size { border: 1px solid #dcdfe6; border-radius: 4px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 8px; }
+  .pager { display: inline-flex; align-items: center; gap: 6px; }
+  .pg { min-width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 4px; color: #606266; cursor: pointer; background: #f4f4f5; }
+  .pg.active { background: #409eff; color: #fff; }
+  .pg.nav { background: transparent; color: #909399; }
+  .goto input { width: 40px; height: 28px; border: 1px solid #dcdfe6; border-radius: 4px; text-align: center; margin: 0 6px; }
+
+  /* dropdown menu */
+  .menu { position: fixed; z-index: 3000; background: #fff; border: 1px solid #ebeef5;
+    border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.15); padding: 6px 0; min-width: 240px; display: none; }
+  .menu.open { display: block; }
+  .menu .mi { padding: 9px 18px; cursor: pointer; color: #606266; font-size: 14px; white-space: nowrap; }
+  .menu .mi:hover { background: #f5f7fa; color: #409eff; }
+
+  /* modal */
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 4000; display: none; align-items: center; justify-content: center; }
+  .mask.open { display: flex; }
+  .modal { background: #fff; border-radius: 6px; width: 420px; max-width: 92vw; box-shadow: 0 8px 30px rgba(0,0,0,.2); overflow: hidden; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #ebeef5; }
+  .modal-head .mt { font-size: 16px; font-weight: 600; color: #303133; }
+  .modal-head .mx { font-size: 20px; color: #909399; cursor: pointer; line-height: 1; }
+  .modal-body { padding: 22px 24px; color: #606266; font-size: 14px; line-height: 1.6; }
+  .modal-foot { padding: 14px 20px; border-top: 1px solid #ebeef5; display: flex; justify-content: flex-end; gap: 12px; }
+  .btn { border-radius: 4px; padding: 8px 18px; font-size: 14px; cursor: pointer; border: 1px solid #dcdfe6; background: #fff; color: #606266; }
+  .btn:hover { color: #409eff; border-color: #c6e2ff; background: #ecf5ff; }
+  .btn.blue { background: #409eff; border-color: #409eff; color: #fff; }
+  .btn.blue:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+  .field { display: flex; align-items: center; gap: 12px; }
+  .field label { width: 72px; text-align: right; color: #606266; }
+  .field input { flex: 1; height: 34px; border: 1px solid #dcdfe6; border-radius: 4px; padding: 0 12px; font-size: 14px; color: #606266; outline: none; }
+  .field input:focus { border-color: #409eff; }
+  .err { color: #f56c6c; font-size: 12px; margin: 8px 0 0 84px; display: none; }
+  .err.show { display: block; }
+
+  /* toast */
+  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 5000;
+    background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; border-radius: 6px;
+    padding: 10px 20px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.1); display: none; }
+  .toast.open { display: block; }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="title-row">
+      <h2>学习明细</h2>
+      <span class="close-x">&times;</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>章节名称</th><th>课时名称</th><th>观看记录</th><th>课件时长</th><th>观看进度</th>
+            <th><span class="sort">开始学习时间<span class="arrows"><span>▲</span><span>▼</span></span></span></th>
+            <th><span class="sort">最近学习时间<span class="arrows"><span>▲</span><span>▼</span></span></span></th>
+            <th>终端</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <span>共 19 条</span>
+      <span class="page-size">10条/页 <span style="color:#c0c4cc">▾</span></span>
+      <span class="pager"><span class="pg nav">‹</span><span class="pg active">1</span><span class="pg">2</span><span class="pg nav">›</span></span>
+      <span class="goto">前往 <input value="1"> 页</span>
+    </div>
+  </div>
+
+  <!-- dropdown -->
+  <div class="menu" id="menu"></div>
+
+  <!-- info / confirm modal -->
+  <div class="mask" id="msgMask">
+    <div class="modal">
+      <div class="modal-head"><span class="mt" id="msgTitle">提示</span><span class="mx" data-close>&times;</span></div>
+      <div class="modal-body" id="msgBody"></div>
+      <div class="modal-foot" id="msgFoot"></div>
+    </div>
+  </div>
+
+  <!-- edit modal -->
+  <div class="mask" id="editMask">
+    <div class="modal">
+      <div class="modal-head"><span class="mt">学习时长修改</span><span class="mx" data-close>&times;</span></div>
+      <div class="modal-body">
+        <div class="field">
+          <label>学习时长</label>
+          <input id="durInput" type="text" inputmode="numeric" placeholder="请输入学习时长（秒）">
+        </div>
+        <div class="err" id="durErr"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close>取消</button>
+        <button class="btn blue" id="doModify">修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">修改成功</div>
+
+<script>
+(function(){
+  const rows = [
+    ["船舶防潮隔热施工","46分38秒",2798],
+    ["烟道和水塔砌筑","46分58秒",2818],
+    ["砖烟囱砌筑","49分27秒",2967],
+    ["锅炉座、大炉灶砌筑","52分38秒",3158],
+    ["砖筒拱砌筑","47分5秒",2825],
+    ["瓦屋面铺筑","48分31秒",2911],
+    ["乱石路面铺砌","49分8秒",2948],
+    ["块材饰面粘贴","52分57秒",3177],
+    ["清水墙勾缝","46分9秒",2769],
+    ["异形砖加工","47分48秒",2868],
+  ];
+  const tb = document.getElementById('tbody');
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML =
+      '<td>砌筑施工</td>'+
+      '<td>'+r[0]+'</td>'+
+      '<td>'+r[1]+'</td>'+
+      '<td>'+r[2]+'秒</td>'+
+      '<td class="progress">100%</td>'+
+      '<td>2026-08-18 14:20:48</td>'+
+      '<td>2026-08-18 14:21:20</td>'+
+      '<td></td>'+
+      '<td class="op-cell"><span class="link">手工批量设置</span>'+
+      '<button class="btn-primary" data-sec="'+r[2]+'">学习时长</button></td>';
+    tb.appendChild(tr);
+  });
+
+  const OPTIONS = [
+    {key:'pushed',   text:'学时已推送'},
+    {key:'examCert', text:'考完并申请证书'},
+    {key:'cert',     text:'已申请证书（关联学时/关联课程）'},
+    {key:'examDone', text:'已完成考试'},
+    {key:'none',     text:'无特殊判断'},
+  ];
+
+  const menu=document.getElementById('menu');
+  const msgMask=document.getElementById('msgMask');
+  const msgTitle=document.getElementById('msgTitle');
+  const msgBody=document.getElementById('msgBody');
+  const msgFoot=document.getElementById('msgFoot');
+  const editMask=document.getElementById('editMask');
+  const durInput=document.getElementById('durInput');
+  const durErr=document.getElementById('durErr');
+  const toast=document.getElementById('toast');
+
+  let activeBtn=null, activeProgressTd=null, activeSec=0, modifyClicks=0;
+
+  function closeMenu(){ menu.classList.remove('open'); }
+
+  function openMenu(btn){
+    activeBtn=btn;
+    const tr=btn.closest('tr');
+    activeProgressTd=tr.querySelector('td.progress');
+    activeSec=parseInt(btn.dataset.sec,10);
+    menu.innerHTML='';
+    OPTIONS.forEach(o=>{
+      const d=document.createElement('div');
+      d.className='mi'; d.textContent=o.text;
+      d.onclick=()=>{ closeMenu(); choose(o.key); };
+      menu.appendChild(d);
+    });
+    const rect=btn.getBoundingClientRect();
+    menu.style.left=Math.min(rect.left, window.innerWidth-260)+'px';
+    menu.style.top=(rect.bottom+6)+'px';
+    menu.classList.add('open');
+  }
+
+  function showInfo(text){
+    msgTitle.textContent='提示';
+    msgBody.textContent=text;
+    msgFoot.innerHTML='<button class="btn blue" data-close>关闭</button>';
+    msgMask.classList.add('open');
+  }
+  function showConfirm(text, onOk){
+    msgTitle.textContent='提示';
+    msgBody.textContent=text;
+    msgFoot.innerHTML='<button class="btn" data-close>取消</button><button class="btn blue" id="okBtn">确定</button>';
+    msgMask.classList.add('open');
+    document.getElementById('okBtn').onclick=()=>{ msgMask.classList.remove('open'); onOk(); };
+  }
+  function openEdit(){
+    durInput.value=''; durErr.classList.remove('show'); modifyClicks=0;
+    editMask.classList.add('open');
+  }
+
+  function choose(key){
+    if(key==='pushed'){ showInfo('课程学时已成功推送，无法修改！'); }
+    else if(key==='examCert'){ showInfo('课程关联考试已通过且已申请证书，请先撤销证书再修改时长！'); }
+    else if(key==='cert'){ showInfo('课程已用于申请证书，请先撤销证书再修改时长！'); }
+    else if(key==='examDone'){
+      showConfirm('课程关联考试已完成，修改学习时长后考试记录会被清除，学员需要重新考试，是否确定修改？', openEdit);
+    }
+    else if(key==='none'){ openEdit(); }
+  }
+
+  // only allow integer >= 0
+  durInput.addEventListener('input', ()=>{
+    let v=durInput.value.replace(/[^\d]/g,'');
+    v=v.replace(/^0+(?=\d)/,''); // no leading zeros
+    durInput.value=v;
+  });
+
+  document.getElementById('doModify').onclick=()=>{
+    modifyClicks++;
+    if(modifyClicks===1){
+      durErr.textContent='学习时长不可大于课件实际时长'+activeSec+'秒';
+      durErr.classList.add('show');
+      return;
+    }
+    // second click -> success
+    editMask.classList.remove('open');
+    msgMask.classList.remove('open');
+    if(activeProgressTd) activeProgressTd.textContent='45%';
+    toast.classList.add('open');
+    setTimeout(()=>toast.classList.remove('open'),2000);
+  };
+
+  // global handlers
+  tb.addEventListener('click', e=>{
+    const b=e.target.closest('button.btn-primary');
+    if(b){ e.stopPropagation(); openMenu(b); }
+  });
+  document.addEventListener('click', e=>{
+    if(!menu.contains(e.target)) closeMenu();
+  });
+  [msgMask, editMask].forEach(m=>{
+    m.addEventListener('click', e=>{
+      if(e.target===m || e.target.hasAttribute('data-close')) m.classList.remove('open');
+    });
+  });
+  window.addEventListener('scroll', closeMenu, true);
+  window.addEventListener('resize', closeMenu);
+})();
+</script>
+</body>
+</html>
